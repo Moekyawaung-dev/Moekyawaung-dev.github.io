@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moe Kyaw Aung — Full Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030712;
+    --bg2: #0d1117;
+    --c1: #00ffcc;
+    --c2: #ff2d78;
+    --c3: #ffd700;
+    --c4: #7c3aed;
+    --c5: #0ea5e9;
+    --c6: #f97316;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card: rgba(255,255,255,0.03);
+    --border: rgba(255,255,255,0.07);
+    --glow1: rgba(0,255,204,0.15);
+    --glow2: rgba(255,45,120,0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── CANVAS BG ── */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.5;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 2;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── SCANLINES ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.07) 2px,
+      rgba(0,0,0,0.07) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6rem 0 4rem;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    color: var(--c1);
+    border: 1px solid var(--c1);
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 2rem;
+    letter-spacing: 0.1em;
+    animation: fadeSlideUp 0.6s ease both;
+    box-shadow: 0 0 20px var(--glow1);
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--c1);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .hero-name {
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    margin-bottom: 1.2rem;
+    animation: fadeSlideUp 0.6s 0.1s ease both;
+  }
+
+  .hero-name .line1 { display: block; color: var(--text); }
+  .hero-name .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--c1), var(--c5), var(--c2));
+    background-size: 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite, fadeSlideUp 0.6s 0.2s ease both;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .hero-role {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    animation: fadeSlideUp 0.6s 0.3s ease both;
+  }
+
+  .hero-role .typed-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: var(--c1);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 0.8s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .hero-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: fadeSlideUp 0.6s 0.4s ease both;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: 6px;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .btn:hover::before { opacity: 0.08; }
+
+  .btn-primary {
+    background: var(--c1);
+    color: var(--bg);
+    box-shadow: 0 0 30px rgba(0,255,204,0.4);
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 0 50px rgba(0,255,204,0.7);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--card);
+    backdrop-filter: blur(8px);
+  }
+
+  .btn-outline:hover {
+    border-color: var(--c1);
+    color: var(--c1);
+    box-shadow: 0 0 20px var(--glow1);
+    transform: translateY(-2px);
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION ── */
+  section {
+    padding: 6rem 0;
+    position: relative;
+  }
+
+  .section-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    color: var(--c2);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    margin-bottom: 3rem;
+    line-height: 1.1;
+  }
+
+  /* ── CODE BLOCK (About Me) ── */
+  .code-about {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,255,204,0.05), 0 20px 60px rgba(0,0,0,0.5);
+    animation: fadeSlideUp 0.7s 0.5s ease both;
+  }
+
+  .code-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.2rem;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .code-filename {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .code-body {
+    padding: 1.5rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    line-height: 2;
+    counter-reset: line;
+    overflow-x: auto;
+  }
+
+  .code-body .ln {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .code-body .ln::before {
+    counter-increment: line;
+    content: counter(line);
+    color: #374151;
+    min-width: 1.5rem;
+    text-align: right;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .kw { color: #ff79c6; }
+  .str { color: #f1fa8c; }
+  .num { color: #bd93f9; }
+  .prop { color: #8be9fd; }
+  .arr { color: #50fa7b; }
+  .punct { color: #ff5555; }
+  .cmt { color: #6272a4; font-style: italic; }
+  .val { color: #ffb86c; }
+
+  /* ── SKILLS ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.8rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+    transform-origin: left;
+  }
+
+  .skill-card:hover::before { transform: scaleX(1); }
+
+  .skill-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.3), 0 0 30px rgba(0,0,0,0.2);
+  }
+
+  .skill-cat {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+
+  .skill-name {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.2s;
+  }
+
+  .skill-card:hover .tag {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,0,0,0.3);
+  }
+
+  /* ── PROJECTS ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.35s ease;
+    cursor: default;
+  }
+
+  .project-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+
+  .project-card:hover::after { opacity: 1; }
+
+  .project-card:hover {
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-6px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  }
+
+  .project-num {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    letter-spacing: 0.1em;
+  }
+
+  .project-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    background: linear-gradient(135deg, var(--text), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .project-desc {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .project-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid;
+  }
+
+  .status-live {
+    color: var(--c1);
+    border-color: var(--c1);
+    background: rgba(0,255,204,0.05);
+  }
+
+  .status-done {
+    color: var(--c5);
+    border-color: var(--c5);
+    background: rgba(14,165,233,0.05);
+  }
+
+  .status-wip {
+    color: var(--c3);
+    border-color: var(--c3);
+    background: rgba(255,215,0,0.05);
+  }
+
+  .status-live::before, .status-done::before, .status-wip::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1.5s infinite;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* ── LEARNING PATH ── */
+  .learning-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .learning-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    transition: all 0.25s;
+  }
+
+  .learning-item:hover {
+    border-color: var(--c4);
+    color: var(--c4);
+    transform: translateX(4px);
+    box-shadow: 0 0 20px rgba(124,58,237,0.15);
+  }
+
+  .learning-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  /* ── CONTACT ── */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    text-decoration: none;
+    color: var(--text);
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.3s;
+  }
+
+  .contact-item:hover::before { transform: scaleY(1); }
+
+  .contact-item:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateX(4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 0;
+    text-align: center;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  footer span { color: var(--c2); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(3,7,18,0.7);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.9rem;
+    color: var(--c1);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-logo::before { content: '> '; color: var(--muted); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--c1); }
+
+  /* ── 4D GLOW ORBS (decorative) ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    animation: orbFloat 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes orbFloat {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(30px, 20px) scale(1.1); }
+  }
+
+  .orb1 {
+    width: 400px; height: 400px;
+    background: rgba(0,255,204,0.08);
+    top: 10%; left: -5%;
+    animation-delay: 0s;
+  }
+
+  .orb2 {
+    width: 350px; height: 350px;
+    background: rgba(255,45,120,0.07);
+    top: 40%; right: -5%;
+    animation-delay: 2s;
+  }
+
+  .orb3 {
+    width: 300px; height: 300px;
+    background: rgba(124,58,237,0.08);
+    bottom: 10%; left: 30%;
+    animation-delay: 4s;
+  }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.25s;
+  }
+
+  .stat-box:hover {
+    border-color: var(--c1);
+    box-shadow: 0 0 24px var(--glow1);
+    transform: scale(1.03);
+  }
+
+  .stat-num {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--c1), var(--c5));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .hero { padding-top: 8rem; }
+  }
+
+  /* ── ANDROID ADDITIONS ── */
+  .subsection-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .android-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    background: rgba(164,198,57,0.1);
+    border: 1px solid rgba(164,198,57,0.3);
+    color: #a4c639;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+
+  .android-badge::before {
+    content: '🤖';
+    font-size: 0.75rem;
+  }
+
+  .android-card {
+    border-left: 2px solid rgba(164,198,57,0.2);
+  }
+
+  .android-card:hover {
+    border-left-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<!-- Decorative orbs for 4D depth -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- 4D animated canvas background -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">moekyawaung</div>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="wrapper">
+    <div class="hero-badge">💻 available for opportunities</div>
+    <h1 class="hero-name">
+      <span class="line1">Moe Kyaw</span>
+      <span class="line2">Aung</span>
+    </h1>
+    <p class="hero-role" id="typed-role"><span class="typed-cursor"></span></p>
+    <div class="hero-links">
+      <a href="mailto:moekyawaung.dev@gmail.com" class="btn btn-primary">📧 Say Hello</a>
+      <a href="https://linkedin.com/in/moekyawaung" class="btn btn-outline" target="_blank">LinkedIn</a>
+      <a href="https://moekyawaung.dev" class="btn btn-outline" target="_blank">Portfolio</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- About -->
+<section id="about">
+  <div class="wrapper">
+    <p class="section-label reveal">// who I am</p>
+    <h2 class="section-title reveal">The <span style="color:var(--c1)">Developer</span></h2>
+    <div class="code-about reveal">
+      <div class="code-titlebar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="code-filename">developer.js</span>
+      </div>
+      <div class="code-body">
+        <div class="ln"><span><span class="kw">const</span> <span class="prop">developer</span> = {</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">name</span>: <span class="str">"Moe Kyaw Aung"</span>,</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">role</span>: <span class="str">"Full Stack Developer"</span>,</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">location</span>: <span class="str">"Myanmar 🇲🇲"</span>,</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">languages</span>: [<span class="str">"JavaScript"</span>, <span class="str">"Python"</span>, <span class="str">"Java"</span>, <span class="str">"C++"</span>],</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">frameworks</span>: [<span class="str">"React"</span>, <span class="str">"Node.js"</span>, <span class="str">"Express"</span>, <span class="str">"Django"</span>],</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">databases</span>: [<span class="str">"MongoDB"</span>, <span class="str">"PostgreSQL"</span>, <span class="str">"MySQL"</span>],</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">tools</span>: [<span class="str">"Git"</span>, <span class="str">"Docker"</span>, <span class="str">"VS Code"</span>, <span class="str">"AWS"</span>],</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">learning</span>: [<span class="str">"Kubernetes"</span>, <span class="str">"GraphQL"</span>, <span class="str">"Microservices"</span>],</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">passion</span>: <span class="str">"Building scalable solutions &amp; solving hard problems"</span>,</span></div>
+        <div class="ln"><span>&nbsp;&nbsp;<span class="prop">available</span>: <span class="arr">true</span></span></div>
+        <div class="ln"><span>};</span></div>
+        <div class="ln"><span></span></div>
+        <div class="ln"><span><span class="cmt">// Hello! I'm a passionate software developer who loves</span></span></div>
+        <div class="ln"><span><span class="cmt">// turning complex problems into elegant solutions.</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Stats -->
+<section>
+  <div class="wrapper">
+    <div class="stats-row reveal">
+      <div class="stat-box">
+        <div class="stat-num">3+</div>
+        <div class="stat-label">Years Coding</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">15+</div>
+        <div class="stat-label">Technologies</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">7</div>
+        <div class="stat-label">Projects Built</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Curiosity</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Skills -->
+<section id="skills">
+  <div class="wrapper">
+    <p class="section-label reveal">// what I build with</p>
+    <h2 class="section-title reveal">Technical <span style="color:var(--c2)">Skills</span></h2>
+    <div class="skills-grid">
+      <div class="skill-card reveal" style="--accent: var(--c1)">
+        <div class="skill-cat">Frontend</div>
+        <div class="skill-name">UI & Client-Side</div>
+        <div class="skill-tags">
+          <span class="tag">HTML5</span>
+          <span class="tag">CSS3</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">React</span>
+          <span class="tag">Bootstrap</span>
+          <span class="tag">Responsive Design</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="--accent: var(--c5)">
+        <div class="skill-cat">Backend</div>
+        <div class="skill-name">Server & APIs</div>
+        <div class="skill-tags">
+          <span class="tag">Node.js</span>
+          <span class="tag">Python</span>
+          <span class="tag">Java</span>
+          <span class="tag">Express</span>
+          <span class="tag">Django</span>
+          <span class="tag">REST APIs</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="--accent: var(--c3)">
+        <div class="skill-cat">Databases</div>
+        <div class="skill-name">Data & Storage</div>
+        <div class="skill-tags">
+          <span class="tag">MongoDB</span>
+          <span class="tag">PostgreSQL</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">Schema Design</span>
+          <span class="tag">Queries</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="--accent: var(--c6)">
+        <div class="skill-cat">DevOps & Tools</div>
+        <div class="skill-name">Build & Deploy</div>
+        <div class="skill-tags">
+          <span class="tag">Git</span>
+          <span class="tag">Docker</span>
+          <span class="tag">AWS</span>
+          <span class="tag">VS Code</span>
+          <span class="tag">CI/CD</span>
+        </div>
+      </div>
+      <div class="skill-card reveal" style="--accent: #a4c639">
+        <div class="skill-cat">Mobile</div>
+        <div class="skill-name">Android Development</div>
+        <div class="skill-tags">
+          <span class="tag">Kotlin</span>
+          <span class="tag">Java</span>
+          <span class="tag">Jetpack Compose</span>
+          <span class="tag">Android Studio</span>
+          <span class="tag">Room DB</span>
+          <span class="tag">Retrofit</span>
+          <span class="tag">Firebase</span>
+          <span class="tag">MVVM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Projects -->
+<section id="projects">
+  <div class="wrapper">
+    <p class="section-label reveal">// what I've built</p>
+    <h2 class="section-title reveal">Project <span style="color:var(--c3)">Showcase</span></h2>
+
+    <!-- Web Projects -->
+    <p class="subsection-label reveal">🌐 Web & Full Stack</p>
+    <div class="projects-grid" style="margin-bottom: 3rem;">
+      <div class="project-card reveal" style="--accent: var(--c1); --glow: var(--glow1)">
+        <div class="project-num">01 — E-Commerce</div>
+        <div class="project-title" style="--accent: var(--c1)">E-Commerce Platform</div>
+        <p class="project-desc">Full-featured shopping platform with user authentication, product catalog, shopping cart, and payment integration built on the MERN stack.</p>
+        <div class="skill-tags" style="margin-bottom:1.2rem">
+          <span class="tag">React</span>
+          <span class="tag">Node.js</span>
+          <span class="tag">MongoDB</span>
+          <span class="tag">Express</span>
+        </div>
+        <span class="project-status status-wip">In Development</span>
+      </div>
+      <div class="project-card reveal" style="--accent: var(--c5); --glow: rgba(14,165,233,0.12)">
+        <div class="project-num">02 — Productivity</div>
+        <div class="project-title" style="--accent: var(--c5)">Task Management App</div>
+        <p class="project-desc">Collaborative task management with role-based access control, CRUD operations, and real-time updates powered by Django and PostgreSQL.</p>
+        <div class="skill-tags" style="margin-bottom:1.2rem">
+          <span class="tag">Python</span>
+          <span class="tag">Django</span>
+          <span class="tag">PostgreSQL</span>
+          <span class="tag">Bootstrap</span>
+        </div>
+        <span class="project-status status-done">Completed</span>
+      </div>
+      <div class="project-card reveal" style="--accent: var(--c3); --glow: rgba(255,215,0,0.08)">
+        <div class="project-num">03 — Data & APIs</div>
+        <div class="project-title" style="--accent: var(--c3)">Weather Dashboard</div>
+        <p class="project-desc">Location-aware weather dashboard with 5-day forecast, beautiful data visualization, and fully responsive design using the OpenWeather API.</p>
+        <div class="skill-tags" style="margin-bottom:1.2rem">
+          <span class="tag">JavaScript</span>
+          <span class="tag">HTML/CSS</span>
+          <span class="tag">OpenWeather API</span>
+        </div>
+        <span class="project-status status-live">Live Demo</span>
+      </div>
+    </div>
+
+    <!-- Android Projects -->
+    <p class="subsection-label reveal">🤖 Android</p>
+    <div class="projects-grid android-grid">
+      <div class="project-card reveal android-card" style="--accent: #a4c639; --glow: rgba(164,198,57,0.1)">
+        <div class="project-num">04 — Finance</div>
+        <div class="android-badge">Android</div>
+        <div class="project-title" style="--accent: #a4c639">Budget Tracker</div>
+        <p class="project-desc">Personal finance manager with expense categorization, monthly analytics, and smart budget alerts. Features Room DB for offline persistence and beautiful chart visualizations.</p>
+        <div class="skill-tags" style="margin-bottom:1.2rem">
+          <span class="tag">Kotlin</span>
+          <span class="tag">Jetpack Compose</span>
+          <span class="tag">Room DB</span>
+          <span class="tag">MVVM</span>
+          <span class="tag">MPAndroidChart</span>
+        </div>
+        <span class="project-status status-live">Live on Play Store</span>
+      </div>
+      <div class="project-card reveal android-card" style="--accent: #ff6b35; --glow: rgba(255,107,53,0.1)">
+        <div class="project-num">05 — Social</div>
+        <div class="android-badge">Android</div>
+        <div class="project-title" style="--accent: #ff6b35">FoodSnap</div>
+        <p class="project-desc">Food discovery and social sharing app where users photograph meals, get AI-powered nutritional estimates, and share recipes. Integrated Firebase for real-time feeds and cloud image storage.</p>
+        <div class="skill-tags" style="margin-bottom:1.2rem">
+          <span class="tag">Kotlin</span>
+          <span class="tag">Firebase</span>
+          <span class="tag">Retrofit</span>
+          <span class="tag">Glide</span>
+          <span class="tag">CameraX</span>
+        </div>
+        <span class="project-status status-done">Completed</span>
+      </div>
+      <div class="project-card reveal android-card" style="--accent: #00d4aa; --glow: rgba(0,212,170,0.1)">
+        <div class="project-num">06 — Health</div>
+        <div class="android-badge">Android</div>
+        <div class="project-title" style="--accent: #00d4aa">FitPulse</div>
+        <p class="project-desc">Workout tracking app with custom exercise builder, rep counter using device accelerometer, progress graphs over time, and rest timer notifications. Supports offline-first with sync.</p>
+        <div class="skill-tags" style="margin-bottom:1.2rem">
+          <span class="tag">Kotlin</span>
+          <span class="tag">Jetpack Compose</span>
+          <span class="tag">WorkManager</span>
+          <span class="tag">Room DB</span>
+          <span class="tag">Sensor API</span>
+        </div>
+        <span class="project-status status-wip">In Development</span>
+      </div>
+      <div class="project-card reveal android-card" style="--accent: #c084fc; --glow: rgba(192,132,252,0.1)">
+        <div class="project-num">07 — Utility</div>
+        <div class="android-badge">Android</div>
+        <div class="project-title" style="--accent: #c084fc">QuickNotes AI</div>
+        <p class="project-desc">Smart note-taking app with voice-to-text transcription, AI-powered summarization, tag-based organization, and end-to-end encrypted cloud sync. Supports markdown rendering natively.</p>
+        <div class="skill-tags" style="margin-bottom:1.2rem">
+          <span class="tag">Kotlin</span>
+          <span class="tag">SpeechRecognizer</span>
+          <span class="tag">Gemini API</span>
+          <span class="tag">Firebase Auth</span>
+          <span class="tag">Firestore</span>
+        </div>
+        <span class="project-status status-wip">In Development</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Learning -->
+<section>
+  <div class="wrapper">
+    <p class="section-label reveal">// currently leveling up</p>
+    <h2 class="section-title reveal">Always <span style="color:var(--c4)">Learning</span></h2>
+    <div class="learning-list reveal">
+      <div class="learning-item">
+        <span class="learning-icon">🐳</span>
+        <span>Docker & Containerization</span>
+      </div>
+      <div class="learning-item">
+        <span class="learning-icon">☁️</span>
+        <span>AWS Cloud Services</span>
+      </div>
+      <div class="learning-item">
+        <span class="learning-icon">⚛️</span>
+        <span>Advanced React Patterns</span>
+      </div>
+      <div class="learning-item">
+        <span class="learning-icon">🚀</span>
+        <span>Microservices Architecture</span>
+      </div>
+      <div class="learning-item">
+        <span class="learning-icon">🔷</span>
+        <span>GraphQL</span>
+      </div>
+      <div class="learning-item">
+        <span class="learning-icon">☸️</span>
+        <span>Kubernetes</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="wrapper">
+    <p class="section-label reveal">// let's connect</p>
+    <h2 class="section-title reveal">Get In <span style="color:var(--c2)">Touch</span></h2>
+    <div class="contact-grid reveal">
+      <a href="mailto:moekyawaung.dev@gmail.com" class="contact-item" style="--accent: var(--c2)">
+        <span style="font-size:1.4rem">📧</span>
+        <div>
+          <div style="font-weight:600; margin-bottom:0.2rem; color: var(--text)">Email</div>
+          <div style="font-size:0.7rem; color:var(--muted)">moekyawaung.dev@gmail.com</div>
+        </div>
+      </a>
+      <a href="https://linkedin.com/in/moekyawaung" target="_blank" class="contact-item" style="--accent: var(--c5)">
+        <span style="font-size:1.4rem">💼</span>
+        <div>
+          <div style="font-weight:600; margin-bottom:0.2rem; color: var(--text)">LinkedIn</div>
+          <div style="font-size:0.7rem; color:var(--muted)">linkedin.com/in/moekyawaung</div>
+        </div>
+      </a>
+      <a href="https://github.com/Moekyawaung" target="_blank" class="contact-item" style="--accent: var(--c1)">
+        <span style="font-size:1.4rem">🐙</span>
+        <div>
+          <div style="font-weight:600; margin-bottom:0.2rem; color: var(--text)">GitHub</div>
+          <div style="font-size:0.7rem; color:var(--muted)">github.com/Moekyawaung</div>
+        </div>
+      </a>
+      <a href="https://moekyawaung.dev" target="_blank" class="contact-item" style="--accent: var(--c3)">
+        <span style="font-size:1.4rem">🌐</span>
+        <div>
+          <div style="font-weight:600; margin-bottom:0.2rem; color: var(--text)">Portfolio</div>
+          <div style="font-size:0.7rem; color:var(--muted)">moekyawaung.dev</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrapper">
+    <p>Built with <span>♥</span> by Moe Kyaw Aung &nbsp;·&nbsp; <span>2025</span></p>
+    <p style="margin-top:0.5rem; font-size:0.65rem; color:#374151">// crafted in Myanmar 🇲🇲</p>
+  </div>
+</footer>
+
+<script>
+// ── TYPED EFFECT ──
+const roles = [
+  'Full Stack Developer',
+  'Android Developer',
+  'React Enthusiast',
+  'Problem Solver',
+  'Open Source Contributor',
+];
+let ri = 0, ci = 0, deleting = false;
+const el = document.getElementById('typed-role');
+
+function type() {
+  const cur = roles[ri];
+  if (!deleting) {
+    el.innerHTML = cur.slice(0, ci + 1) + '<span class="typed-cursor"></span>';
+    ci++;
+    if (ci === cur.length) { deleting = true; setTimeout(type, 1800); return; }
+  } else {
+    el.innerHTML = cur.slice(0, ci - 1) + '<span class="typed-cursor"></span>';
+    ci--;
+    if (ci === 0) { deleting = false; ri = (ri + 1) % roles.length; }
+  }
+  setTimeout(type, deleting ? 55 : 90);
+}
+type();
+
+// ── 4D PARTICLE CANVAS ──
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+const COLORS = ['#00ffcc', '#ff2d78', '#ffd700', '#7c3aed', '#0ea5e9', '#f97316'];
+
+// 4D hypercube projection + particles
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.z = Math.random() * 2 + 0.5;  // depth (faux 3rd dim)
+    this.w = Math.random() * Math.PI * 2; // 4th dim angle
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.vw = (Math.random() - 0.5) * 0.005;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.size = Math.random() * 1.5 + 0.5;
+    this.life = Math.random();
+    this.maxLife = 0.8 + Math.random() * 0.2;
+    this.alpha = 0;
+  }
+  update() {
+    this.x += this.vx * this.z;
+    this.y += this.vy * this.z;
+    this.w += this.vw;
+    this.life += 0.003;
+    // 4D "pop" — sinusoidal alpha driven by 4th dimension
+    this.alpha = Math.sin(this.w) * 0.5 + 0.5;
+    if (this.life > this.maxLife) this.reset();
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * this.z, 0, Math.PI * 2);
+    ctx.fillStyle = this.color + Math.floor(this.alpha * 180).toString(16).padStart(2,'0');
+    ctx.fill();
+  }
+}
+
+// Hypercube vertices (4D → 2D projection)
+function hypercubeVertex(a, b, w) {
+  // Rotate in 4D planes and project
+  const cx = W / 2, cy = H / 2, scale = 100;
+  const s1 = Math.sin(a), c1 = Math.cos(a);
+  const s2 = Math.sin(b), c2 = Math.cos(b);
+  const s3 = Math.sin(w), c3 = Math.cos(w);
+  const vertices4d = [];
+  for (let i = 0; i < 16; i++) {
+    let x = (i & 1) ? 1 : -1;
+    let y = (i & 2) ? 1 : -1;
+    let z = (i & 4) ? 1 : -1;
+    let wd = (i & 8) ? 1 : -1;
+    // Rotate XW plane
+    let nx = x * c1 - wd * s1;
+    let nw = x * s1 + wd * c1;
+    x = nx; wd = nw;
+    // Rotate YZ plane
+    let ny = y * c2 - z * s2;
+    let nz = y * s2 + z * c2;
+    y = ny; z = nz;
+    // Rotate XZ plane (adds 4D twist)
+    let nx2 = x * c3 - z * s3;
+    let nz2 = x * s3 + z * c3;
+    x = nx2; z = nz2;
+    // Perspective projection 4D→3D→2D
+    const w4 = 2.5;
+    const proj3 = 1 / (w4 - wd * 0.4);
+    const proj2 = 1 / (3 - z * 0.4);
+    vertices4d.push({
+      px: cx + x * scale * proj3 * proj2,
+      py: cy + y * scale * proj3 * proj2,
+      alpha: (proj3 * proj2) * 0.6
+    });
+  }
+  return vertices4d;
+}
+
+const particles = Array.from({ length: 120 }, () => new Particle());
+let t = 0;
+
+// Mouse parallax
+let mx = W / 2, my = H / 2;
+window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+// Project card glow follow mouse
+document.querySelectorAll('.project-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+});
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  t += 0.003;
+
+  // Draw 4D rotating hypercube (subtle, in background)
+  const verts = hypercubeVertex(t * 0.7, t * 0.5, t * 0.3);
+  const edges = [];
+  for (let i = 0; i < 16; i++) {
+    for (let j = i + 1; j < 16; j++) {
+      // Connect vertices that differ by exactly 1 bit
+      if (((i ^ j) & (i ^ j - 1)) === 0 && (i ^ j) !== 0 && (i ^ j) <= 8) {
+        edges.push([i, j]);
+      }
+    }
+  }
+
+  // Draw edges
+  edges.forEach(([a, b]) => {
+    const va = verts[a], vb = verts[b];
+    const alpha = (va.alpha + vb.alpha) * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(va.px, va.py);
+    ctx.lineTo(vb.px, vb.py);
+    ctx.strokeStyle = `rgba(0,255,204,${alpha * 0.3})`;
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  });
+
+  // Draw vertices
+  verts.forEach(v => {
+    ctx.beginPath();
+    ctx.arc(v.px, v.py, 2, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,255,204,${v.alpha * 0.8})`;
+    ctx.fill();
+  });
+
+  // Particles
+  particles.forEach(p => { p.update(); p.draw(); });
+
+  // Connection lines between nearby particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        const a = (1 - d / 100) * 0.1;
+        ctx.strokeStyle = `rgba(0,255,204,${a})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>
